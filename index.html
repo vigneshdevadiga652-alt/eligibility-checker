@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scholarship & Scheme Eligibility Checker</title>
+<meta name="claude:search" content="A web form that checks which Karnataka and central scholarships and welfare schemes a person may qualify for. It lists the reason, documents needed and official portal for each match.">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#14302b;--mute:#52685f;--line:#c9d6cf;--brand:#0d5c4a;--on:#fff;--sun:#f2a900;box-sizing:border-box;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1d19;--card:#172a24;--ink:#e8f1ed;--mute:#a3b9af;--line:#2f4a40;--brand:#5fd0ae;--on:#0b1a15;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1d19;--card:#172a24;--ink:#e8f1ed;--mute:#a3b9af;--line:#2f4a40;--brand:#5fd0ae;--on:#0b1a15;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Anek Latin",system-ui,sans-serif}
+.wrap{max-width:960px;margin:auto;padding:24px 16px}
+header{border-bottom:6px solid var(--sun);padding-bottom:12px}
+h1{font-size:clamp(1.8rem,5vw,2.8rem);line-height:1.1;margin:0 0 8px;font-weight:800}
+h2{margin:28px 0 8px}
+p{margin:6px 0;max-width:70ch}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;background:var(--card);padding:18px;border:1px solid var(--line);border-radius:8px;margin-top:20px}
+label{display:block;font-weight:600}
+input,select{width:100%;margin-top:4px;padding:10px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:4px}
+.tick{display:flex;gap:8px;align-items:center;font-weight:400}
+.tick input{width:auto;margin:0}
+button{font:600 1.05rem "Anek Latin",system-ui,sans-serif;background:var(--brand);color:var(--on);border:0;border-radius:4px;padding:12px;cursor:pointer}
+a{color:var(--brand);font-weight:600}
+article{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--brand);padding:14px 18px;margin:12px 0;border-radius:4px}
+article h3{margin:0}
+.mute{color:var(--mute);font-size:.92rem}
+#err{color:#c0392b;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Scholarship & Government Scheme Eligibility Checker</h1>
+<p>Enter a few details to see which schemes you may qualify for, why, what documents to keep ready and where to apply. Nothing you type is saved, and we never ask for Aadhaar or bank numbers.</p>
+</header>
+<form id="f" novalidate>
+<label>Age<input name="age" type="number" min="1" max="120"></label>
+<label>Annual family income (₹)<input name="income" type="number" min="0"></label>
+<label>State<select name="state"><option value="KA">Karnataka</option><option value="other">Other state</option></select></label>
+<label>Gender<select name="gender"><option value="">Choose</option><option value="F">Female</option><option value="M">Male</option><option value="O">Other</option></select></label>
+<label>Category<select name="cat"><option value="">Choose</option><option value="GEN">General</option><option value="SC">SC</option><option value="ST">ST</option><option value="C1">OBC Category 1</option><option value="OBC">OBC 2A / 3A / 3B</option></select></label>
+<label>Course now<select name="course"><option value="none">Not studying</option><option value="school">Class 1–10</option><option value="puc">PUC / Class 11–12 / ITI</option><option value="dip">Diploma</option><option value="eng">BE / BTech</option><option value="ug">Other degree</option><option value="pg">PG / PhD</option></select></label>
+<label>Last exam marks (%)<input name="marks" type="number" min="0" max="100"></label>
+<div>
+<label class="tick"><input type="checkbox" name="minority">Religious minority community</label>
+<label class="tick"><input type="checkbox" name="head">Woman head of family on ration card</label>
+<label class="tick"><input type="checkbox" name="jobless">Graduate/diploma holder, jobless 6+ months</label>
+<label class="tick"><input type="checkbox" name="farmer">Family owns farm land</label>
+<label class="tick"><input type="checkbox" name="tax">Family pays income tax or GST</label>
+</div>
+<button>Check my eligibility</button>
+<p id="err" role="alert"></p>
+</form>
+<section id="out" aria-live="polite"></section>
+<p class="mute">Guidance only: the concerned department decides final eligibility. Rules were compiled on 31 December 2026, largely from third-party websites, and may change. Confirm income limits, marks and last dates on the official portal.</p>
+</div>
+<script>
+const post=['puc','dip','eng','ug','pg'];
+const ssp='https://ssp.postmatric.karnataka.gov.in',nsp='https://scholarships.gov.in';
+const stu='Aadhaar, income certificate, marks card, fee receipt, bank passbook';
+const S=[
+{n:'SSP Post-Matric Scholarship (SC / ST)',u:ssp,d:stu+', caste certificate',w:'SC/ST student in Karnataka, post-Class 10, family income up to ₹2.5 lakh.',t:x=>x.ka&&['SC','ST'].includes(x.cat)&&post.includes(x.course)&&x.income<=250000},
+{n:'SSP Post-Matric Scholarship (Backward Classes)',u:ssp,d:stu+', caste certificate',w:'OBC student in Karnataka within the income limit (Category 1: ₹2.5 lakh; 2A/3A/3B: ₹1 lakh). Marks and seat-type conditions also apply.',t:x=>x.ka&&post.includes(x.course)&&((x.cat==='C1'&&x.income<=250000)||(x.cat==='OBC'&&x.income<=100000))},
+{n:'Post-Matric Scholarship for Minorities',u:ssp,d:stu+', minority self-declaration',w:'Minority student in Karnataka, post-Class 10, family income up to ₹2 lakh.',t:x=>x.ka&&x.minority&&post.includes(x.course)&&x.income<=200000},
+{n:'Central Sector Scholarship (college students)',u:nsp,d:stu,w:'Degree or PG student with income up to ₹4.5 lakh and high Class 12 marks. You must also be above your board’s 80th percentile, which may differ from 80%.',t:x=>['eng','ug','pg'].includes(x.course)&&x.income<=450000&&x.marks>=80},
+{n:'AICTE Pragati Scholarship for Girls',u:nsp,d:stu+', admission letter',w:'Girl in a diploma or engineering course (AICTE-approved college, 1st year or lateral entry), income up to ₹8 lakh.',t:x=>x.gender==='F'&&['dip','eng'].includes(x.course)&&x.income<=800000},
+{n:'Gruha Lakshmi',u:'https://sevasindhugs.karnataka.gov.in',d:'Ration card, Aadhaar, bank passbook',w:'Woman head of a Karnataka family that does not pay income tax or GST.',t:x=>x.ka&&x.gender==='F'&&x.head&&!x.tax},
+{n:'Yuva Nidhi',u:'https://sevasindhugs.karnataka.gov.in',d:'Degree/diploma certificate, Aadhaar, bank passbook, domicile proof',w:'Unemployed Karnataka graduate or diploma holder, not studying. Passing-year conditions apply.',t:x=>x.ka&&x.jobless&&x.course==='none'},
+{n:'PM-KISAN',u:'https://pmkisan.gov.in',d:'Land records, Aadhaar, bank passbook',w:'Land-owning farmer family that does not pay income tax. Other exclusions apply.',t:x=>x.farmer&&!x.tax}];
+f.onsubmit=e=>{
+e.preventDefault();
+const x=Object.fromEntries(new FormData(f));
+['minority','head','jobless','farmer','tax'].forEach(k=>x[k]=!!x[k]);
+const bad=!(x.age>0&&x.age<=120)||x.income===''||x.income<0||!x.gender||!x.cat||x.marks===''||x.marks<0||x.marks>100;
+err.textContent=bad?'Fill in age, income, gender, category and marks (0–100) to continue.':'';
+if(bad){out.innerHTML='';return}
+x.income=+x.income;x.marks=+x.marks;x.ka=x.state==='KA';
+const hit=S.filter(s=>s.t(x));
+out.innerHTML=`<h2>${hit.length?'Schemes you may qualify for: '+hit.length:'No match in this list'}</h2>`+(hit.length?hit.map(s=>`<article><h3>${s.n}</h3><p><b>Why:</b> ${s.w}</p><p><b>Documents:</b> ${s.d}</p><a href="${s.u}" target="_blank" rel="noopener">Open official portal</a></article>`).join(''):'<p>This checker covers only a few schemes. Search more at <a href="https://www.myscheme.gov.in" target="_blank" rel="noopener">myScheme</a>.</p>');
+out.scrollIntoView({behavior:'smooth'});
+};
+</script>
+</body>
+</html>
